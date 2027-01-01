@@ -1,0 +1,3550 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11151b">
+<title>NOVA // Новогодний протокол</title>
+<style>
+:root{--bg:#10151b;--panel:#19232c;--panel2:#202e38;--line:#3a5360;--cyan:#83e5ed;--amber:#f2bd69;--red:#ff6464;--green:#9be2a5;--muted:#a9bac1;--white:#f3f5ef}
+*{
+  box-sizing:border-box;
+}
+
+html,body{
+  width:100%;
+  min-height:100%;
+  margin:0;
+}
+
+body{
+  background:
+    radial-gradient(ellipse at 50% 0%,#1b303b 0%,#0b141c 55%,#05090e 100%);
+  color:var(--white);
+  font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow:hidden;
+}
+
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.09;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent 0 3px,
+    #b8e3e7 4px,
+    transparent 5px
+  );
+  z-index:10;
+}
+
+#app{
+  width:100%;
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+}
+
+.wrap{
+  min-height:0;
+  width:100%;
+  height:100%;
+  max-width:none;
+  margin:0;
+  padding:clamp(12px,2vw,28px);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+}
+
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  border-bottom:1px solid var(--line);
+  padding:8px 0 14px;
+  flex-shrink:0;
+}
+
+.brand{
+  font-weight:800;
+  letter-spacing:.18em;
+  color:var(--cyan);
+  font-size:13px;
+}
+
+.status{
+  font-size:11px;
+  letter-spacing:.12em;
+  color:var(--amber);
+  border:1px solid #80623d;
+  padding:5px 9px;
+  border-radius:4px;
+}
+
+h1{
+  font-size:clamp(28px,6vw,48px);
+  line-height:1.02;
+  letter-spacing:.04em;
+  margin:10px 0 6px;
+  color:#f5d6a0;
+  text-shadow:0 0 22px #f2bd6933;
+}
+
+.sub{
+  color:var(--muted);
+  margin:0 0 20px;
+}
+
+.panel{
+  width:100%;
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  background:linear-gradient(145deg,#172630ee,#0c151df5);
+  border:1px solid #304b58;
+  border-radius:12px;
+  padding:clamp(16px,3vw,34px);
+  box-shadow:0 16px 55px #0008;
+  margin:0;
+  display:flex;
+  flex-direction:column;
+}
+
+.kicker{
+  font-size:11px;
+  letter-spacing:.17em;
+  color:var(--cyan);
+  font-weight:800;
+  margin-bottom:8px;
+}
+
+.alert{
+  border-left:3px solid var(--red);
+  background:#6c252522;
+  padding:12px 14px;
+  border-radius:4px;
+  margin:14px 0;
+}
+
+.msg{
+  color:#d7e3e5;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+
+.module{
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:14px;
+  background:#101920;
+}
+
+.module b{
+  display:block;
+  color:var(--cyan);
+  font-size:12px;
+  letter-spacing:.1em;
+}
+
+.module span{
+  font-size:13px;
+  color:var(--muted);
+}
+
+button,input{
+  font:inherit;
+}
+
+button{
+  border:1px solid #64818c;
+  background:#263a45;
+  color:var(--white);
+  padding:13px 17px;
+  border-radius:8px;
+  cursor:pointer;
+  transition:.15s;
+  min-height:48px;
+}
+
+button:hover{
+  filter:brightness(1.2);
+  transform:translateY(-1px);
+}
+
+button:focus-visible,input:focus-visible{
+  outline:3px solid var(--amber);
+  outline-offset:2px;
+}
+
+.primary{
+  background:linear-gradient(135deg,#d9a85d,#a96c36);
+  border-color:#f2bd69;
+  color:#17191b;
+  font-weight:900;
+}
+
+.ghost{
+  background:transparent;
+}
+
+.actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+
+.small{
+  font-size:12px;
+  color:var(--muted);
+}
+
+.progress{
+  height:7px;
+  background:#0b1116;
+  border-radius:10px;
+  overflow:hidden;
+  margin:16px 0 6px;
+}
+
+.bar{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--cyan),var(--amber));
+  transition:width .3s;
+}
+
+.stephead{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.stepnum{
+  color:var(--amber);
+  font-size:12px;
+  letter-spacing:.15em;
+  font-weight:800;
+}
+
+.big{
+  font-size:clamp(22px,4vw,32px);
+  font-weight:800;
+  line-height:1.2;
+  margin:8px 0 14px;
+  overflow-wrap:anywhere;
+}
+
+.terminal{
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  background:#081015;
+  border:1px solid #35515a;
+  border-radius:8px;
+  padding:15px;
+  color:#a8e8d0;
+  white-space:pre-wrap;
+}
+
+.colorseq{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:15px 0;
+}
+
+.swatch{
+  width:62px;
+  height:62px;
+  border:3px solid #ffffff33;
+  border-radius:12px;
+  box-shadow:inset 0 0 15px #0005;
+}
+
+.red{background:#e64b4b}
+.blue{background:#3e9bdb}
+.yellow{background:#f2c64d}
+.green{background:#54b77a}
+
+.choices{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:15px 0;
+}
+
+.choice{
+  min-height:62px;
+  font-weight:800;
+}
+
+.choice.selected{
+  outline:3px solid var(--amber);
+  background:#59452b;
+}
+
+.codebox{
+  width:100%;
+  max-width:260px;
+  background:#081015;
+  border:1px solid #52717b;
+  border-radius:8px;
+  color:var(--cyan);
+  font:800 28px ui-monospace,monospace;
+  letter-spacing:.25em;
+  padding:12px;
+  text-align:center;
+}
+
+.symbol{font-size:34px}
+.hidden{display:none!important}
+.success{color:var(--green);font-weight:800}
+.warning{color:var(--amber)}
+
+.footer{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  color:#82959d;
+  font-size:11px;
+  margin-top:10px;
+  border-top:1px solid #2b3c44;
+  padding-top:12px;
+  flex-shrink:0;
+}.footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#82959d;font-size:11px;margin-top:22px;border-top:1px solid #2b3c44;padding-top:12px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#e7c17f;color:#15191c;padding:10px 16px;border-radius:7px;font-weight:800;box-shadow:0 8px 30px #0008;z-index:5;display:none;max-width:90vw;text-align:center}
+.parent{font-size:12px;color:#9eb0b6}.parent details{margin-top:16px}.parent summary{cursor:pointer;color:#a8c6ce}.hint{background:#101820;border:1px dashed #607780;padding:10px;border-radius:7px;margin-top:8px}
+@media(max-width:560px){
+
+  .wrap{
+    padding:8px;
+  }
+
+  .panel{
+    padding:14px;
+    border-radius:8px;
+  }
+
+  .grid{
+    grid-template-columns:1fr;
+  }
+
+  .choices{
+    grid-template-columns:1fr;
+  }
+
+  .top{
+    align-items:flex-start;
+  }
+
+  .swatch{
+    width:52px;
+    height:52px;
+  }
+
+}
+/* NOVA — голографические объекты энергоконтура */
+.holo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+.holo-object {
+  min-height: 105px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #5babb7;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #17313a, #101c25);
+  box-shadow: inset 0 0 18px #65dce522, 0 0 12px #65dce511;
+  position: relative;
+  overflow: hidden;
+}
+.holo-object:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--cyan);
+  opacity: .7;
+  animation: holo-scan 3s linear infinite;
+}
+.holo-icon {
+  font-size: 38px;
+  line-height: 1;
+  filter: grayscale(1) brightness(1.7) sepia(.35) hue-rotate(140deg) saturate(3);
+  text-shadow: 0 0 12px #83e5ed;
+}
+.holo-number {
+  color: var(--cyan);
+  font-size: 11px;
+  letter-spacing: .15em;
+}
+.color-palette {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.color-choice {
+  padding: 10px 5px;
+  min-width: 0;
+  font-size: 12px;
+}
+.color-choice .swatch {
+  display: block;
+  width: 25px;
+  height: 25px;
+  margin: 0 auto 6px;
+}
+.color-slots {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.color-slot {
+  height: 42px;
+  border: 1px dashed #64818c;
+  border-radius: 6px;
+  background: #0b141a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+.color-slot .swatch {
+  width: 25px;
+  height: 25px;
+}
+.swatch.orange { background: #f28c28; }
+.swatch.gray { background: #9299a3; }
+.swatch.white { background: #fff; }
+.swatch.purple { background: #a875df; }
+@keyframes holo-scan {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(105px); }
+}
+@media (max-width: 480px) {
+  .holo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .color-palette { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .color-choice { font-size: 10px; padding: 8px 3px; }
+  .color-slots { gap: 3px; }
+  .color-slot { height: 36px; }
+}
+/* BIO-SCAN */
+.bio-cards,.bio-slots {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:9px;
+  margin:14px 0;
+}
+.bio-card,.bio-slot {
+  min-width:0;
+  min-height:100px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#101920;
+  padding:9px 5px;
+  text-align:center;
+}
+.bio-card {
+  cursor:pointer;
+}
+.bio-card.active {
+  border:2px solid var(--amber);
+  background:#59452b55;
+}
+.bio-card.used {
+  opacity:.45;
+}
+.bio-icon {
+  font-size:34px;
+  line-height:1.2;
+}
+.bio-number {
+  color:var(--cyan);
+  font-size:11px;
+  letter-spacing:.12em;
+}
+.bio-slot {
+  border:1px dashed #64818c;
+  cursor:pointer;
+}
+.bio-slot.filled {
+  border-style:solid;
+  border-color:var(--cyan);
+}
+.bio-hint{
+  min-height:85px;
+  padding:12px 14px;
+  margin:12px 0;
+  border-left:3px solid var(--cyan);
+  background:#101920;
+  border-radius:5px;
+  box-sizing:border-box;
+  overflow-wrap:anywhere;
+}
+
+.bio-hint p{
+  margin:6px 0;
+  line-height:1.35;
+}
+
+.bio-hint .stepnum{
+  margin-bottom:8px;
+}
+.bio-code {
+  margin-top:16px;
+  padding:15px;
+  border:1px solid var(--green);
+  border-radius:8px;
+  background:#19312655;
+}
+@media(max-width:480px) {
+  .bio-cards,.bio-slots {gap:5px}
+  .bio-card,.bio-slot {min-height:82px;padding:5px 2px}
+  .bio-icon {font-size:27px}
+}
+
+/* ==================================
+   NOVA — ADAPTIVE INTERFACE
+================================== */
+
+/* Правильное распределение высоты */
+html, body {
+  height: 100%;
+}
+
+.wrap {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#app {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Плавное изменение размеров текста */
+h1 {
+  font-size: clamp(25px, 4vw, 48px);
+}
+
+.big {
+  font-size: clamp(21px, 3vw, 32px);
+}
+
+.msg {
+  font-size: clamp(15px, 1.5vw, 18px);
+}
+
+/* Убираем лишние вертикальные расстояния */
+@media (max-height: 800px) {
+  .wrap {
+    padding: 10px 16px;
+  }
+
+  h1 {
+    margin: 7px 0 4px;
+  }
+
+  .sub {
+    margin-bottom: 10px;
+  }
+
+  .progress {
+    margin: 8px 0 5px;
+  }
+
+  .panel {
+    padding: 16px 22px;
+  }
+
+  .big {
+    margin: 5px 0 9px;
+  }
+
+  .actions {
+    margin-top: 10px;
+  }
+
+  .footer {
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+
+  .alert {
+    margin: 8px 0;
+    padding: 9px 12px;
+  }
+
+  .choices,
+  .colorseq {
+    margin: 9px 0;
+  }
+}
+
+/* Небольшие экраны */
+@media (max-width: 700px) {
+  .wrap {
+    padding: 8px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .top {
+    gap: 6px;
+  }
+
+  .brand {
+    font-size: 11px;
+    letter-spacing: .1em;
+  }
+
+  .status {
+    font-size: 10px;
+  }
+
+  .holo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Невысокие экраны */
+@media (max-height: 650px) {
+  .wrap {
+    padding: 6px 10px;
+  }
+
+  .top {
+    padding: 4px 0 7px;
+  }
+
+  h1 {
+    font-size: 25px;
+    margin: 4px 0;
+  }
+
+  .sub {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .panel {
+    padding: 10px 14px;
+  }
+
+  .big {
+    font-size: 21px;
+    margin: 3px 0 7px;
+  }
+
+  .footer {
+    font-size: 10px;
+    margin-top: 5px;
+    padding-top: 5px;
+  }
+
+  button {
+    min-height: 44px;
+    padding: 9px 13px;
+  }
+}
+
+/* Очень узкие экраны */
+@media (max-width: 380px) {
+  .bio-cards,
+  .bio-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .color-slots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .footer {
+    font-size: 9px;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="brand">NOVA // RESEARCH FACILITY</div><div class="status" id="status">● SYSTEM STANDBY</div></div>
+ <h1>NОВОГОДНИЙ ПРОТОКОЛ</h1>
+ <p class="sub">Секретный исследовательский комплекс · Зима 2026/27</p>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="stephead"><span class="small" id="progressText">Операция не начата</span><span class="stepnum" id="stepLabel">ACCESS // 00</span></div>
+ <main id="app"></main>
+ <div class="footer"><span>NOVA OS v. 2.7.12 · OFFLINE MODE READY</span><span>ДОСТУП: ДВА ОПЕРАТОРА</span></div>
+</div>
+<div id="toast"></div>
+<script>
+const app=document.getElementById('app'),bar=document.getElementById('bar'),progressText=document.getElementById('progressText'),stepLabel=document.getElementById('stepLabel'),statusEl=document.getElementById('status');
+let stage=-1, selected=[], sequence=[], objectOrder=[], audioCtx=null;
+let novaBootStarted=false;
+
+// ==========================================
+// КЛАРА — ВОССТАНОВЛЕНИЕ ПАМЯТИ
+// ==========================================
+
+let novaClaraRound=0;
+let novaClaraAttempts=2;
+let novaClaraSequence=[];
+let novaClaraInput=[];
+let novaClaraShowing=false;
+let novaClaraReady=false;
+let novaClaraInitialized=false;
+let novaClaraMessage='';
+let novaClaraPlaybackToken=0;
+
+const novaClaraRoundLengths=[3,3,4,4,5];
+const novaClaraColors=['red','blue','yellow','green'];
+
+function novaClaraGenerateSequence(){
+  const length=novaClaraRoundLengths[novaClaraRound];
+
+  novaClaraSequence=Array.from(
+    {length},
+    ()=>novaClaraColors[
+      Math.floor(Math.random()*novaClaraColors.length)
+    ]
+  );
+}
+
+function novaClaraStart(){
+  novaClaraRound=0;
+  novaClaraAttempts=2;
+  novaClaraInput=[];
+  novaClaraShowing=false;
+  novaClaraReady=false;
+  novaClaraMessage='';
+  novaClaraInitialized=true;
+
+  novaClaraGenerateSequence();
+
+  claraSpeak(
+    'Бип-буп. Кто я? Где я? '+
+    'Кажется, я забыла кое-что важное... '+
+    'Помогите мне восстановить память!'
+  );
+}
+
+const names={
+  orange:'ОРАНЖЕВЫЙ',
+  green:'ЗЕЛЁНЫЙ',
+  gray:'СЕРЫЙ',
+  yellow:'ЖЁЛТЫЙ',
+  white:'БЕЛЫЙ',
+  red:'КРАСНЫЙ',
+  blue:'СИНИЙ',
+  purple:'ФИОЛЕТОВЫЙ'
+};
+
+const colorObjects=[
+  {name:'Мандарин',icon:'🍊',color:'orange'},
+  {name:'Ёлка',icon:'🎄',color:'green'},
+  {name:'Кот',icon:'🐈',color:'gray'},
+  {name:'Виноград',icon:'🍇',color:'green'},
+  {name:'Звезда',icon:'⭐',color:'yellow'},
+  {name:'Снежинка',icon:'❄️',color:'white'},
+  {name:'Кольцо',icon:'⭕',color:'white'}
+];
+
+const paletteColors=[
+  'orange','green','gray','yellow',
+  'white','red','blue','purple'
+];
+
+function shuffleObjects(items){
+  const result=[...items];
+  for(let i=result.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [result[i],result[j]]=[result[j],result[i]];
+  }
+  return result;
+}
+
+function prepareEnergySequence(){
+  objectOrder=shuffleObjects(colorObjects);
+  sequence=objectOrder.map(item=>item.color);
+  selected=[];
+}
+function beep(freq=520,dur=.12,type='sine'){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.07,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
+
+// ==========================================
+// NOVA — SPEECH QUEUE
+// ==========================================
+
+let novaSpeechQueue=[];
+let novaSpeechPlaying=false;
+
+function novaSpeakNext(){
+
+  if(novaSpeechPlaying)return;
+
+  if(novaSpeechQueue.length===0){
+    novaMusicRestore();
+    return;
+  }
+
+  if(!('speechSynthesis' in window)){
+    novaSpeechQueue=[];
+    return;
+  }
+
+  const item=novaSpeechQueue.shift();
+
+  novaSpeechPlaying=true;
+  novaMusicDuck();
+
+  const u=new SpeechSynthesisUtterance(item.text);
+
+  u.lang='ru-RU';
+
+  if(item.speaker==='clara'){
+    u.rate=1.08;
+    u.pitch=1.25;
+  }else{
+    u.rate=.92;
+    u.pitch=.78;
+  }
+
+  u.onend=()=>{
+    novaSpeechPlaying=false;
+    novaSpeakNext();
+  };
+
+  u.onerror=()=>{
+    novaSpeechPlaying=false;
+    novaSpeakNext();
+  };
+
+  speechSynthesis.speak(u);
+}
+
+
+function speak(t){
+
+  try{
+
+    if(!('speechSynthesis' in window))return;
+
+    novaSpeechQueue.push({
+      text:t,
+      speaker:'nova'
+    });
+
+    novaSpeakNext();
+
+  }catch(e){
+
+    novaSpeechPlaying=false;
+    novaMusicRestore();
+
+  }
+}
+
+
+function claraSpeak(t){
+
+  try{
+
+    if(!('speechSynthesis' in window))return;
+
+    novaSpeechQueue.push({
+      text:t,
+      speaker:'clara'
+    });
+
+    novaSpeakNext();
+
+  }catch(e){
+
+    novaSpeechPlaying=false;
+    novaMusicRestore();
+
+  }
+}
+function say(t){beep(680,.09);speak(t)}
+function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2300)}
+function shell(k,title,body,buttons=''){
+
+  app.innerHTML=`
+    <section class="panel" style="overflow-y:auto;overflow-x:hidden">
+      <div class="kicker">${k}</div>
+      <div class="big">${title}</div>
+      ${body}
+      ${buttons}
+    </section>
+  `;
+}
+function buttons(html){return `<div class="actions">${html}</div>`}
+function update(){bar.style.width=(stage/6*100)+'%';progressText.textContent=stage===0?'Операция не начата':`Системы восстановлены: ${stage} / 6`;stepLabel.textContent=`ACCESS // ${String(stage).padStart(2,'0')}`;statusEl.textContent=stage===6?'● ALL SYSTEMS ONLINE':'● '+(stage===0?'SYSTEM STANDBY':'OPERATION ACTIVE')}
+function playNovaAlarm(){
+
+  const now=audioCtx.currentTime;
+  const duration=3.8;
+
+  // Основной тревожный сигнал
+  const osc=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  const filter=audioCtx.createBiquadFilter();
+
+  osc.type='sawtooth';
+  osc.frequency.setValueAtTime(420,now);
+  osc.frequency.linearRampToValueAtTime(780,now+1);
+  osc.frequency.linearRampToValueAtTime(460,now+2);
+  osc.frequency.linearRampToValueAtTime(850,now+3);
+  osc.frequency.linearRampToValueAtTime(390,now+duration);
+
+  filter.type='lowpass';
+  filter.frequency.value=1300;
+
+  gain.gain.setValueAtTime(0,now);
+  gain.gain.linearRampToValueAtTime(0.045,now+0.2);
+  gain.gain.setValueAtTime(0.045,now+3);
+  gain.gain.linearRampToValueAtTime(0,now+duration);
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start(now);
+  osc.stop(now+duration);
+
+  // Короткие высокие импульсы
+  const pulse=audioCtx.createOscillator();
+  const pulseGain=audioCtx.createGain();
+
+  pulse.type='sine';
+  pulse.frequency.value=1050;
+
+  pulseGain.gain.setValueAtTime(0,now);
+
+  [0.35,0.65,1.55,1.85,2.75,3.05].forEach(t=>{
+    pulseGain.gain.setValueAtTime(0,now+t);
+    pulseGain.gain.linearRampToValueAtTime(0.025,now+t+0.07);
+    pulseGain.gain.linearRampToValueAtTime(0,now+t+0.16);
+  });
+
+  pulse.connect(pulseGain);
+  pulseGain.connect(audioCtx.destination);
+
+  pulse.start(now);
+  pulse.stop(now+duration);
+}
+
+// ==========================================
+// NOVA — BACKGROUND MUSIC
+// ==========================================
+
+let novaMusicGain=null;
+let novaMusicTimer=null;
+let novaMusicIndex=0;
+let novaMusicPlaying=false;
+
+const novaMusicNotes=[
+  261.63,392.00,329.63,523.25,
+  392.00,293.66,349.23,440.00
+];
+
+function novaMusicStart(){
+
+  if(novaMusicPlaying)return;
+
+  if(!audioCtx){
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  }
+
+  audioCtx.resume();
+
+  novaMusicGain=audioCtx.createGain();
+  novaMusicGain.gain.setValueAtTime(0,audioCtx.currentTime);
+  novaMusicGain.gain.linearRampToValueAtTime(
+    0.3,
+    audioCtx.currentTime+3
+  );
+
+  novaMusicGain.connect(audioCtx.destination);
+
+  novaMusicPlaying=true;
+  novaMusicIndex=0;
+
+  function playNote(){
+
+    if(!novaMusicPlaying)return;
+
+    const freq=novaMusicNotes[novaMusicIndex];
+
+    const osc=audioCtx.createOscillator();
+    const volume=audioCtx.createGain();
+
+    osc.type='sine';
+    osc.frequency.value=freq;
+
+    volume.gain.setValueAtTime(0,audioCtx.currentTime);
+    volume.gain.linearRampToValueAtTime(
+      0.6,
+      audioCtx.currentTime+0.25
+    );
+    volume.gain.exponentialRampToValueAtTime(
+      0.001,
+      audioCtx.currentTime+1.35
+    );
+
+    osc.connect(volume);
+    volume.connect(novaMusicGain);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime+1.4);
+
+    novaMusicIndex=(novaMusicIndex+1)%novaMusicNotes.length;
+  }
+
+  playNote();
+  novaMusicTimer=setInterval(playNote,1450);
+}
+
+
+function novaMusicDuck(){
+
+  if(!novaMusicGain||!audioCtx)return;
+
+  novaMusicGain.gain.setTargetAtTime(
+    0.008,
+    audioCtx.currentTime,
+    0.15
+  );
+}
+
+
+function novaMusicRestore(){
+
+  if(!novaMusicGain||!audioCtx)return;
+
+  novaMusicGain.gain.setTargetAtTime(
+    0.035,
+    audioCtx.currentTime,
+    0.5
+  );
+}
+
+// ==========================================
+// NOVA — FINAL CELEBRATION MUSIC
+// ==========================================
+
+let novaFinalePlayed=false;
+
+function novaPlayFinale(){
+
+  if(novaFinalePlayed)return;
+  novaFinalePlayed=true;
+
+  if(!audioCtx){
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  }
+
+  audioCtx.resume();
+
+  // Плавно убираем фоновую музыку
+  if(novaMusicTimer){
+    clearInterval(novaMusicTimer);
+    novaMusicTimer=null;
+  }
+
+  novaMusicPlaying=false;
+
+  if(novaMusicGain){
+    novaMusicGain.gain.cancelScheduledValues(audioCtx.currentTime);
+    novaMusicGain.gain.setTargetAtTime(
+      0,
+      audioCtx.currentTime,
+      0.3
+    );
+  }
+
+  // Финальная мелодия
+  const notes=[
+    [523.25,.35],[659.25,.35],[783.99,.55],
+    [1046.50,.7],[783.99,.35],[880,.35],
+    [1046.50,.8],[987.77,.35],[880,.35],
+    [783.99,.55],[659.25,.35],[783.99,.35],
+    [1046.50,.65],[1174.66,.45],[1318.51,1.1],
+    [1046.50,.4],[1174.66,.4],[1567.98,1.5]
+  ];
+
+  const master=audioCtx.createGain();
+  master.gain.setValueAtTime(0,audioCtx.currentTime);
+  master.gain.linearRampToValueAtTime(
+    0.22,
+    audioCtx.currentTime+1
+  );
+  master.connect(audioCtx.destination);
+
+  let time=audioCtx.currentTime+0.3;
+
+  notes.forEach(([freq,duration])=>{
+
+    const osc=audioCtx.createOscillator();
+    const volume=audioCtx.createGain();
+
+    osc.type='sine';
+    osc.frequency.value=freq;
+
+    volume.gain.setValueAtTime(0,time);
+    volume.gain.linearRampToValueAtTime(
+      0.8,
+      time+0.04
+    );
+    volume.gain.exponentialRampToValueAtTime(
+      0.001,
+      time+duration
+    );
+
+    osc.connect(volume);
+    volume.connect(master);
+
+    osc.start(time);
+    osc.stop(time+duration+0.05);
+
+    time+=duration+0.08;
+  });
+
+  // Мягкое завершение
+  master.gain.setValueAtTime(0.22,time);
+  master.gain.linearRampToValueAtTime(
+    0,
+    time+2
+  );
+}
+
+function startNovaBoot(){
+
+  if(novaBootStarted)return;
+  novaBootStarted=true;
+
+  if(!audioCtx){
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  }
+
+  audioCtx.resume();
+
+  playNovaAlarm();
+
+  const button=document.getElementById('novaBootButton');
+
+  if(button){
+    button.disabled=true;
+    button.textContent='СИСТЕМА ЗАПУСКАЕТСЯ...';
+  }
+
+  const status=document.getElementById('novaBootStatus');
+
+  if(status){
+    status.textContent='INITIALIZING // ОБНАРУЖЕН СИГНАЛ ТРЕВОГИ';
+  }
+
+  setTimeout(()=>{
+    novaMusicStart();
+
+    stage=0;
+    update();
+    render();
+  },3900);
+}
+
+function advance(n){
+
+  if(n===1)prepareEnergySequence();
+  if(n===2)resetBioGame();
+  if(n===3)novaStartArchive();
+
+  stage=n;
+
+  update();
+  render();
+
+  // Вступление на станциях
+  if(n===1){
+    say(
+      'Станция энергетического ядра. '+
+      'Основное питание отключено. '+
+      'Внимание, операторы! В помещении спрятаны предметы, необходимые для запуска системы. '+
+      'Найдите их и сопоставьте с силуэтами на экране. '
+    );
+  }
+  // Вступление на BIO-SCAN
+  if(n===2){
+    say(
+      'Станция биосканирования. '+
+      'В исследовательском секторе обнаружены четыре неизвестных образца. '+
+      'Ваша задача — установить карточки в правильной последовательности. '+
+      'NOVA будет давать подсказки. '
+    );
+    novaSpeakBioHint(0);
+  }
+// Вступление на BLACK MESA ARCHIVE
+if(n===3){
+  say(
+    'Станция архивных исследований. '+
+    'Внимание, Лёва и Андрюша! '+
+    'В архиве обнаружены четыре незавершённых испытания. '+
+    'NOVA желает вам удачи!'
+  );
+}
+// Вступление на FINAL AUTHORIZATION
+if(n===5){
+
+  say(
+    'Внимание. Последний уровень защиты. '+
+    'Для открытия технического ангара требуется финальная авторизация. '+
+    'Пароль зашифрован. Чтобы получить его, разгадайте загадку. '+
+    'Слушайте внимательно, операторы. Осталось совсем немного.'
+  );
+
+  say(
+    'Я падаю с неба, но не разбиваюсь. '+
+    'Я белый, холодный, и меня ждут зимой. '+
+    'Что это?'
+  );
+}
+}
+
+function resetBioGame(){
+  bioSlots=[null,null,null,null];
+  bioSelected=null;
+  bioHintsUsed=[1,1,1,1];
+  bioPassed=false;
+  bioMessage='';
+}
+
+
+// ==========================================
+// BIO-SCAN // ОБРАЗЦЫ И СОСТОЯНИЕ
+// ==========================================
+
+const bioSamples = [
+  {
+    id:'snow',
+    name:'Снежинка',
+    icon:'❄️',
+    symbol:'Н',
+    hints:[
+      'Падает с неба, но не является дождём.',
+      'Когда таких подруг много, всё вокруг становится белым.',
+      'С неба — звездой, на ладошку — водой.',
+      'У неё шесть лучей, но нет ни рук, ни ног.',
+      'Она появляется зимой и тает от тепла.'
+    ]
+  },
+  {
+    id:'dna',
+    name:'ДНК',
+    icon:'🧬',
+    symbol:'Г',
+    hints:[
+      'Она есть у каждого живого существа.',
+      'По ней можно узнать, на кого похож человек.',
+      'В ней записаны инструкции для организма.',
+      'Она похожа на закрученную лестницу.',
+      'Это двойная спираль, которая хранит код жизни.'
+    ]
+  },
+  {
+    id:'anomaly',
+    name:'Аномалия',
+    icon:'☣️',
+    symbol:'2',
+    hints:[
+      'Она появилась там, где её совсем не ждали.',
+      'Рядом с ней приборы начинают вести себя странно.',
+      'Она может менять форму и нарушать работу оборудования.',
+      'Учёные пока не могут объяснить её появление.',
+      'Так называют странное отклонение от обычного порядка вещей.'
+    ]
+  },
+  {
+    id:'ball',
+    name:'Новогодний шар',
+    icon:'🎄',
+    symbol:'7',
+    hints:[
+      'В декабре таких становится особенно много.',
+      'Он любит висеть, но не умеет летать.',
+      'У него есть соседи, и все они живут на одном дереве.',
+      'Он бывает стеклянным, блестящим и очень хрупким.',
+      'Его вешают на ёлку, чтобы она стала наряднее.'
+    ]
+  }
+];
+
+const bioCorrectOrder = ['snow','dna','anomaly','ball'];
+
+let bioSlots = [null,null,null,null];
+let bioSelected = null;
+let bioHintsUsed = [1,1,1,1];
+let bioPassed = false;
+let bioMessage = '';
+
+function bioCurrentSlot(){
+  return bioSlots.findIndex(x=>x===null);
+}
+
+function novaSpeakBioHint(index){
+
+  if(index<0||index>=bioCorrectOrder.length)return;
+
+  const sample=bioSamples.find(
+    x=>x.id===bioCorrectOrder[index]
+  );
+
+  if(!sample)return;
+
+  const hint=sample.hints[bioHintsUsed[index]-1];
+
+  if(hint){
+    say('Подсказка. '+hint);
+  }
+}
+
+
+function nextBioHint(){
+  if(stage!==2||bioPassed)return;
+
+  const index=bioCurrentSlot();
+  if(index===-1)return;
+
+  if(bioHintsUsed[index]<5){
+    bioHintsUsed[index]++;
+    render();
+    novaSpeakBioHint(index);
+  }
+}
+
+function selectBioCard(id){
+
+  if(stage!==2||bioPassed)return;
+
+  if(bioSlots.includes(id)){
+    bioMessage='Эта карточка уже установлена.';
+    render();
+    return;
+  }
+
+  bioSelected=id;
+  bioMessage='Карточка выбрана. Теперь нажмите на следующее свободное место.';
+  render();
+}
+
+function placeBioCard(index){
+
+  if(stage!==2||bioPassed)return;
+
+  if(!bioSelected){
+    toast('Сначала выберите карточку.');
+    return;
+  }
+
+  const nextIndex=bioCurrentSlot();
+
+  if(index!==nextIndex){
+    bioMessage='Сначала заполните предыдущее место.';
+    render();
+    return;
+  }
+
+  bioSlots[index]=bioSelected;
+  bioSelected=null;
+
+  bioMessage='Карточка установлена. Продолжаем идентификацию.';
+  render();
+
+  if(index<3){
+    novaSpeakBioHint(index+1);
+  }
+}
+
+
+function resetBioPlacement(){
+
+  if(bioPassed)return;
+
+  bioSlots=[null,null,null,null];
+  bioSelected=null;
+  bioHintsUsed=[1,1,1,1];
+
+  bioMessage='Расстановка сброшена. Начните с первой карточки.';
+
+  render();
+}
+
+
+function checkBioArrangement(){
+
+  if(bioSlots.some(x=>x===null)){
+    toast('Сначала заполните все четыре места.');
+    return;
+  }
+
+  if(bioSlots.join(',')===bioCorrectOrder.join(',')){
+
+    bioPassed=true;
+
+    bioMessage='ПОСЛЕДОВАТЕЛЬНОСТЬ ПОДТВЕРЖДЕНА.';
+
+    say(
+      'Отличная работа, операторы! '+
+      'Все четыре образца успешно идентифицированы. '+
+      'Но это ещё не всё. '+
+      'Введите код с карточек, чтобы разблокировать архивный протокол.'
+    );
+
+  }else{
+
+    bioSlots=[null,null,null,null];
+    bioSelected=null;
+    bioHintsUsed=[1,1,1,1];
+
+    bioMessage='ПОСЛЕДОВАТЕЛЬНОСТЬ НЕ ПОДТВЕРЖДЕНА. Все образцы сброшены. Начните заново.';
+
+    beep(130,.25,'sawtooth');
+
+    say(
+      'Внимание! Последовательность не подтверждена. '+
+      'Некоторые образцы расположены неверно. '+
+      'Изучите подсказки ещё раз и попробуйте восстановить правильный порядок.'
+    );
+  }
+
+  render();
+}
+
+
+
+function submitBioCode(){
+
+  const input=document.getElementById('bioCode');
+  const result=document.getElementById('bioResult');
+
+  const value=(input.value||'')
+    .trim()
+    .toUpperCase()
+    .replaceAll(' ','')
+    .replaceAll('H','Н');
+
+  if(value==='НГ27'){
+
+    result.innerHTML='<span class="success">КОД ПРИНЯТ. ПРОТОКОЛ НГ27 РАЗБЛОКИРОВАН.</span>';
+
+    say(
+      'Код принят. '+
+      'Архивный протокол НГ двадцать семь разблокирован. '+
+      'Операторы, направляйтесь в следующий исследовательский сектор.'
+    );
+
+    setTimeout(()=>advance(3),1300);
+
+  }else{
+
+    result.innerHTML='<span style="color:var(--red)">КОД НЕ ПРИНЯТ. Проверьте символы на обороте карточек.</span>';
+
+    beep(130,.25,'sawtooth');
+
+    say(
+      'Код не принят. '+
+      'Проверьте символы на обороте карточек. '+
+      'Возможно, вы допустили ошибку при расшифровке.'
+    );
+  }
+}
+
+
+function renderOperators(){
+
+  shell(
+    'NOVA // PERSONNEL DATABASE',
+    'ЛИЧНЫЙ СОСТАВ',
+    `
+      <div style="
+        text-align:center;
+        color:var(--muted);
+        font-size:13px;
+        letter-spacing:2px;
+        margin-bottom:18px;
+      ">
+        ДОПУСК К МИССИИ ПОДТВЕРЖДЁН
+      </div>
+
+      <div class="grid" style="
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:12px;
+      ">
+
+        <div class="module" style="
+          padding:10px;
+          text-align:center;
+          border:1px solid rgba(170,120,255,.5);
+        ">
+          <div style="
+            color:#B99AFF;
+            font-size:12px;
+            font-weight:bold;
+            letter-spacing:1px;
+            margin-bottom:8px;
+          ">
+            ОПЕРАТОР 01
+          </div>
+
+          <img
+            src="Лёва.jpeg"
+            alt="Оператор Лёва"
+            style="
+              display:block;
+              width:100%;
+              aspect-ratio:3/4;
+              object-fit:cover;
+              object-position:center;
+              border-radius:8px;
+              margin-bottom:12px;
+            "
+          >
+
+          <div style="font-size:21px;font-weight:900">
+            ЛЁВА
+          </div>
+
+          <div style="
+            color:#B99AFF;
+            font-size:12px;
+            margin:5px 0;
+          ">
+            SENIOR RESEARCHER
+          </div>
+
+          <span>
+            Старший исследователь. Специалист по кодам, аномалиям и системам.
+          </span>
+
+          <div style="
+            margin-top:12px;
+            font-size:11px;
+            color:#B99AFF;
+            font-weight:bold;
+          ">
+            ACCESS LEVEL: SENIOR
+          </div>
+        </div>
+
+        <div class="module" style="
+          padding:10px;
+          text-align:center;
+          border:1px solid rgba(80,220,255,.5);
+        ">
+          <div style="
+            color:var(--cyan);
+            font-size:12px;
+            font-weight:bold;
+            letter-spacing:1px;
+            margin-bottom:8px;
+          ">
+            ОПЕРАТОР 02
+          </div>
+
+          <img
+            src="Андрюша.jpeg"
+            alt="Оператор Андрюша"
+            style="
+              display:block;
+              width:100%;
+              aspect-ratio:3/4;
+              object-fit:cover;
+              object-position:center;
+              border-radius:8px;
+              margin-bottom:12px;
+            "
+          >
+
+          <div style="font-size:21px;font-weight:900">
+            АНДРЮША
+          </div>
+
+          <div style="
+            color:var(--cyan);
+            font-size:12px;
+            margin:5px 0;
+          ">
+            JUNIOR ENGINEER
+          </div>
+
+          <span>
+            Младший инженер. Специалист по транспорту, поиску и кнопкам.
+          </span>
+
+          <div style="
+            margin-top:12px;
+            font-size:11px;
+            color:var(--cyan);
+            font-weight:bold;
+          ">
+            ACCESS LEVEL: JUNIOR
+          </div>
+        </div>
+
+      </div>
+
+      <div class="terminal" style="
+        text-align:center;
+        margin-top:16px;
+      ">
+        <div style="color:var(--cyan);font-weight:bold">
+          ● TEAM STATUS: READY
+        </div>
+        ДВА ОПЕРАТОРА. ОДНА МИССИЯ.
+        НОВЫЙ ГОД ПОД УГРОЗОЙ.
+      </div>
+    `,
+    buttons(`
+      <button class="primary" onclick="advance(1)">
+        ПОДТВЕРДИТЬ СОСТАВ ▶
+      </button>
+    `)
+  );
+}
+
+
+function render(){update();
+const headerElements = [
+  document.querySelector('.top'),
+  document.querySelector('.wrap > h1'),
+  document.querySelector('.sub'),
+  document.querySelector('.progress'),
+  document.querySelector('.stephead')
+];
+
+headerElements.forEach(el => {
+  if(el) el.style.display = stage === -1 ? 'none' : '';
+});
+
+ 
+
+if(stage===-1){
+
+  shell(
+    'NOVA // SYSTEM BOOT',
+    'НОВОГОДНИЙ ПРОТОКОЛ',
+    `
+      <div style="
+        text-align:center;
+        padding:5px 8px;
+      ">
+
+        <div style="
+          font-size:60px;
+          font-weight:900;
+          letter-spacing:12px;
+          line-height:1;
+          color:var(--cyan);
+          text-shadow:0 0 25px rgba(80,220,255,.5);
+        ">
+          NOVA
+        </div>
+
+        <div style="
+          font-size:14px;
+          letter-spacing:4px;
+          color:#91AFC2;
+          margin-top:5px;
+        ">SECRET SYSTEM ACCESS
+        </div>
+
+        <div class="terminal" style="
+          margin-top:14px;
+          padding:12px 8px;
+          text-align:center;
+font-size:25px;
+line-height:1.15;
+padding-left:0;
+padding-right:0;
+        ">
+          <div style="color:var(--cyan);font-weight:bold">SYSTEM STATUS: STANDBY
+          </div>
+
+          <div>Все системы готовы к запуску.
+          </div>
+
+          <div id="novaBootStatus" style="
+            font-size:17px;
+            color:var(--muted);
+          ">ОЖИДАНИЕ КОМАНДЫ ОПЕРАТОРА
+          </div>
+        </div>
+
+        <div style="
+          margin-top:12px;
+          font-size:14px;
+          letter-spacing:2px;
+          color:var(--muted);
+        ">
+          ДОСТУП РАЗРЕШЁН ДЛЯ ДВУХ ОПЕРАТОРОВ
+        </div>
+
+      </div>
+    `,
+    buttons(`
+      <button
+        id="novaBootButton"
+        class="primary"
+        style="
+          width:100%;
+          min-height:60px;
+          font-size:20px;
+          letter-spacing:1px;
+        "
+        onclick="startNovaBoot()">
+        ▶ НАЧАТЬ ОПЕРАЦИЮ
+      </button>
+    `)
+  );
+
+  const title = document.querySelector('#app .big');
+  if(title){
+    title.style.fontSize='34px';
+    title.style.textAlign='center';
+    title.style.margin='5px 0';
+    title.style.lineHeight='1.1';
+  }
+
+  return;
+}
+ if(stage===0){shell('ВХОДЯЩЕЕ СООБЩЕНИЕ // PRIORITY 1','Обнаружена новогодняя аномалия!',`<div class="alert">КРИТИЧЕСКАЯ ОШИБКА: два экспериментальных груза не зарегистрированы и заблокированы в техническом отсеке.</div><p class="msg">Для восстановления доступа требуются два специалиста:</p><div class="grid"><div class="module"><b>ОПЕРАТОР 01 · ЛЁВА</b><span>Старший исследователь. Специалист по кодам, аномалиям и системам.</span></div><div class="module"><b>ОПЕРАТОР 02 · АНДРЮША</b><span>Младший инженер. Специалист по транспорту, поиску и кнопкам.</span></div></div><p class="msg">Ваша задача — восстановить энергоснабжение, изучить аномалию, перезапустить терминал и открыть ангар.</p><div class="terminal">NOVA: Инициализация протокола…\nNOVA: Два оператора обнаружены.\nNOVA: Ожидаю подтверждения.</div>`,buttons(`<button class="primary" onclick="say(''); renderOperators()">НАЧАТЬ ОПЕРАЦИЮ ▶</button>`));say('Внимание. Обнаружена новогодняя аномалия. Требуются два оператора.');return}
+ if(stage===1){
+  shell(
+    'СТАНЦИЯ 01 // POWER CORE',
+    'Восстановить энергоконтур',
+    `
+    <p>Питание главного комплекса отключено. NOVA обнаружила семь объектов, необходимых для восстановления энергоконтурa.</p>
+
+    <div class="holo-grid">
+      ${objectOrder.map((item,i)=>`
+        <div class="holo-object">
+          <div class="holo-number">OBJECT // ${String(i+1).padStart(2,'0')}</div>
+          <div class="holo-icon">${item.icon}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <p><b>Введите цветовую последовательность в порядке голограмм:</b></p>
+
+    <div class="color-slots" id="colorSlots">
+      ${Array.from({length:7},(_,i)=>`
+        <div class="color-slot">${i+1}</div>
+      `).join('')}
+    </div>
+
+    <div class="color-palette">
+      ${paletteColors.map(c=>`
+        <button class="choice color-choice" onclick="pickColor('${c}')">
+          <span class="swatch ${c}"></span>
+          ${names[c]}
+        </button>
+      `).join('')}
+    </div>
+    `,
+    buttons(`
+      <button class="ghost" onclick="resetColors()">СБРОСИТЬ</button>
+    `)
+  );
+  return;
+}
+ if(stage===2){
+  const current=bioCurrentSlot();
+  const currentSample=current===-1
+    ?null
+    :bioSamples.find(x=>x.id===bioCorrectOrder[current]);
+
+  const allPlaced=bioSlots.every(x=>x!==null);
+
+  shell(
+    'СТАНЦИЯ 02 // BIO-SCAN',
+    'Неизвестная форма жизни',
+    `
+    <p>В исследовательском секторе обнаружены четыре неизвестных образца. Все четыре карточки найдены и доставлены в лабораторию.</p>
+
+    <p><b>Найденные карточки:</b></p>
+
+    <div class="bio-cards">
+      ${['dna','ball','snow','anomaly'].map((id,i)=>{
+        const sample=bioSamples.find(x=>x.id===id);
+        return `
+        <button
+          class="bio-card ${bioSelected===sample.id?'active':''} ${bioSlots.includes(sample.id)?'used':''}"
+          onclick="selectBioCard('${sample.id}')">
+          <span class="bio-number">ОБРАЗЕЦ ${String(i+1).padStart(2,'0')}</span>
+          <span class="bio-icon">${sample.icon}</span>
+          <span class="small">${bioSlots.includes(sample.id)?'УСТАНОВЛЕН':'ВЫБРАТЬ'}</span>
+        </button>
+            `;
+      }).join('')}
+    </div>
+
+    <p><b>Последовательность идентификации:</b></p>
+
+    <div class="bio-slots">
+      ${bioSlots.map((id,i)=>{
+        const sample=bioSamples.find(x=>x.id===id);
+        return `
+          <button
+            class="bio-slot ${sample?'filled':''}"
+            onclick="placeBioCard(${i})">
+            <span class="bio-number">ПОЗИЦИЯ ${i+1}</span>
+            ${sample
+              ? `<span class="bio-icon">${sample.icon}</span>`
+              : `<span class="bio-icon">＋</span>`
+            }
+            <span class="small">${sample?'УСТАНОВЛЕН':'ПУСТО'}</span>
+          </button>
+        `;
+      }).join('')}
+    </div>
+
+    ${!bioPassed && currentSample ? `
+      <div class="bio-hint">
+        <div class="stepnum">ИДЕНТИФИКАЦИЯ // ПОЗИЦИЯ ${current+1}</div>
+        <p><b>Подсказка ${bioHintsUsed[current]} из 5:</b></p>
+        <p>${currentSample.hints[bioHintsUsed[current]-1]}</p>
+      </div>
+
+      ${bioHintsUsed[current]<5 ? `
+        <button class="ghost" onclick="nextBioHint()">
+          СЛЕДУЮЩАЯ ПОДСКАЗКА →
+        </button>
+      ` : `
+        <p class="small warning">Все подсказки для этой позиции использованы.</p>
+      `}
+    ` : ''}
+
+    <p class="small">${bioMessage||'Выберите карточку, затем нажмите на позицию, в которую хотите её установить.'}</p>
+
+    ${!bioPassed && allPlaced ? `
+      <button class="primary" onclick="checkBioArrangement()">
+        ПРОВЕРИТЬ ПОСЛЕДОВАТЕЛЬНОСТЬ
+      </button>
+    ` : ''}
+
+    ${!bioPassed ? `
+      <button class="ghost" onclick="resetBioPlacement()">
+        СБРОСИТЬ РАССТАНОВКУ
+      </button>
+    ` : `
+      <div class="bio-code">
+        <div class="success">ИДЕНТИФИКАЦИЯ ЗАВЕРШЕНА</div>
+        <p>Все четыре образца расположены верно.</p>
+        <p>Переверните карточки и введите символы с оборотной стороны в установленном порядке.</p>
+
+        <div class="terminal">
+ARCHIVE ACCESS // PROTOCOL NG27
+ТРЕБУЕТСЯ КОД ИЗ ЧЕТЫРЁХ СИМВОЛОВ
+        </div>
+
+        <input
+          id="bioCode"
+          class="codebox"
+          maxlength="4"
+          placeholder="ХХХХ"
+          autocomplete="off"
+          style="text-transform:uppercase">
+
+        <div id="bioResult" class="small" style="margin-top:10px"></div>
+
+        <button class="primary" onclick="submitBioCode()">
+          ОТКРЫТЬ ПРОТОКОЛ
+        </button>
+      </div>
+    `}
+    `,
+    ''
+  );
+  return;
+}
+ if(stage===3){
+  renderArchiveTest();
+  return;
+}
+ if(stage===4){
+
+  if(!novaClaraInitialized){
+    novaClaraStart();
+  }
+
+  const roundLength=novaClaraRoundLengths[novaClaraRound];
+
+  const content=`
+
+    <div class="terminal">
+КЛАРА: Бип-буп. Кто я? Где я?
+КЛАРА: Кажется, я забыла кое-что важное...
+КЛАРА: Помогите мне восстановить память!
+    </div>
+
+    <div style="text-align:center;margin:20px 0">
+      <div style="font-size:20px;font-weight:bold">
+        РАУНД ${novaClaraRound+1} ИЗ 5
+      </div>
+
+      <div class="small">
+        Последовательность: ${roundLength} цвета
+      </div>
+
+      <div style="
+        display:flex;
+        justify-content:center;
+        gap:8px;
+        margin:12px 0;
+      ">
+        ${novaClaraRoundLengths.map((n,i)=>`
+          <div style="
+            width:34px;
+            height:8px;
+            border-radius:5px;
+            background:${i<novaClaraRound+1?'var(--cyan)':'#344454'};
+          "></div>
+        `).join('')}
+      </div>
+
+      <div class="small">
+        Осталось попыток: ${novaClaraAttempts}
+      </div>
+    </div>
+
+    <div class="terminal" id="robotDisplay" style="
+  height:190px;
+  min-height:190px;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+  overflow:hidden;
+">
+  <div style="
+    width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:space-between;
+    text-align:center;
+  ">
+    <div id="claraSignalLabel" style="min-height:24px">
+      КЛАРА: Нажмите «Показать сигнал».
+    </div>
+
+    <div style="
+      height:65px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    ">
+      <span id="claraSignalSquare" style="
+        display:inline-block;
+        width:55px;
+        height:55px;
+        visibility:hidden;
+      "></span>
+    </div>
+
+    <div id="claraSignalName" style="
+      height:22px;
+      font-weight:bold;
+    "></div>
+  </div>
+</div>
+    <div class="actions">
+      <button
+        id="claraShowButton"
+        onclick="showRobot()"
+        ${novaClaraShowing?'disabled':''}
+      >
+        ПОКАЗАТЬ СИГНАЛ
+      </button>
+    </div>
+
+    <p style="text-align:center;font-weight:bold">
+      ПОВТОРИТЕ ПОСЛЕДОВАТЕЛЬНОСТЬ
+    </p>
+
+    <div class="choices">
+      ${novaClaraColors.map(c=>`
+        <button
+          class="choice clara-color-button"
+          onclick="novaClaraPick('${c}')"
+          ${!novaClaraReady?'disabled':''}
+        >
+          <span class="swatch ${c}"
+            style="
+              display:inline-block;
+              width:25px;
+              height:25px;
+              vertical-align:middle;
+              margin-right:8px;
+            ">
+          </span>
+          ${names[c]}
+        </button>
+      `).join('')}
+    </div>
+
+    <div id="robotResult" class="small" style="text-align:center">
+      ${novaClaraMessage||'Сначала посмотрите и запомните сигнал.'}
+    </div>
+  `;
+
+  shell(
+    'СТАНЦИЯ 04 // ROBOT CONTROL',
+    'ВОССТАНОВЛЕНИЕ ПАМЯТИ КЛАРЫ',
+    content
+  );
+
+  return;
+}
+ if(stage===5){shell('СТАНЦИЯ 05 // FINAL AUTHORIZATION','Координаты секретного ангара',`<p>Все системы восстановлены. NOVA вычислила местоположение грузов, но финальная авторизация требует пароль.</p><div class="terminal">КООРДИНАТЫ: ТЕХНИЧЕСКИЙ СЕКТОР\nМАРШРУТ: ПО КОРИДОРУ → В МАСТЕРСКУЮ\n\nПОСЛЕДНЯЯ ЗАЩИТА:\n«Я падаю с неба, но не разбиваюсь.\nЯ белый, холодный, и меня ждут зимой».</div><p>Какое слово нужно ввести?</p><input id="finalCode" class="codebox" maxlength="12" placeholder="ПАРОЛЬ" autocomplete="off" style="width:100%;max-width:320px;text-transform:uppercase"><div id="finalResult" class="small" style="margin-top:10px"></div>`,buttons(`<button class="primary" onclick="checkFinal()">ПОДТВЕРДИТЬ ПАРОЛЬ</button>`));return}
+ if(stage===6){
+
+  bar.style.width='100%';
+  statusEl.textContent='● ALL SYSTEMS ONLINE';
+
+  // Запускаем финальную музыку один раз
+  novaPlayFinale();
+
+  shell(
+    'МИССИЯ ВЫПОЛНЕНА // ACCESS GRANTED',
+    'Новогодний груз найден!',
+    `<div class="terminal">NOVA: Пароль принят.
+NOVA: Защитные механизмы отключены.
+NOVA: Дверь технического ангара разблокирована.
+
+ОБЪЕКТ 01: МУЗЫКАЛЬНЫЙ МОДУЛЬ — НАЙДЕН
+ОБЪЕКТ 02: ТРАНСПОРТНЫЙ МОДУЛЬ — НАЙДЕН
+
+СТАТУС: ЛЁВА И АНДРЮША – МОЛОДЦЫ!</div>
+
+<div class="grid" style="margin-top:14px">
+  <div class="module">
+    <b>ОБЪЕКТ 01</b>
+    <span>🎹 Музыкальный генератор — синтезатор</span>
+  </div>
+  <div class="module">
+    <b>ОБЪЕКТ 02</b>
+    <span>🚲 Транспортный модуль — машинка-беговел</span>
+  </div>
+</div>
+
+<p class="success" style="font-size:20px;margin-top:18px">
+NOVA: Два оператора. Одна команда. Идеальная работа. С Новым годом!
+</p>`,
+
+    buttons(`
+      <button class="primary"
+        onclick="say('Поздравляю, герои. Ангар открыт. С Новым годом!')">
+        🔊 ПРОСЛУШАТЬ ПОЗДРАВЛЕНИЕ
+      </button>
+
+      <button class="ghost" onclick="location.reload()">
+        ПЕРЕЗАПУСТИТЬ
+      </button>
+    `)
+  );
+
+  say('Миссия выполнена. Лёва и Андрюша, вы молодцы!');
+
+  return;
+}
+}
+function renderColorSlots(){
+  const slots=document.getElementById('colorSlots');
+  if(!slots)return;
+
+  slots.innerHTML=Array.from({length:7},(_,i)=>{
+    const color=selected[i];
+
+    return `
+      <div class="color-slot">
+        ${color
+          ? `<span class="swatch ${color}"></span>`
+          : `${i+1}`
+        }
+      </div>
+    `;
+  }).join('');
+
+  const result=document.getElementById('colorResult');
+  if(result)result.textContent=`Выбрано: ${selected.length} / 7`;
+}
+
+function pickColor(color){
+  if(stage!==1)return;
+  if(selected.length>=7)return;
+
+  selected.push(color);
+  renderColorSlots();
+  beep(360+selected.length*45,.1);
+
+  if(selected.length===7){
+    if(selected.join(',')===sequence.join(',')){
+      const result=document.getElementById('colorResult');
+
+      if(result){
+        result.innerHTML='<span class="success">ПОСЛЕДОВАТЕЛЬНОСТЬ ПРИНЯТА. ЭНЕРГОКОНТУР ВОССТАНОВЛЕН.</span>';
+      }
+
+      toast('Энергоконтур восстановлен!');
+     setTimeout(()=>{
+  console.log('ДО ПЕРЕХОДА:', stage);
+  advance(2);
+  console.log('ПОСЛЕ ПЕРЕХОДА:', stage);
+},1200);
+
+say('Энергоснабжение восстановлено. Отличная работа.');
+    }else{
+      const result=document.getElementById('colorResult');
+
+      if(result){
+        result.innerHTML='<span style="color:var(--red)">ОШИБКА ПОСЛЕДОВАТЕЛЬНОСТИ. Сбросьте ввод и попробуйте ещё раз.</span>';
+      }
+
+      beep(130,.3,'sawtooth');
+    }
+  }
+}
+
+function resetColors(){
+  selected=[];
+  renderColorSlots();
+}
+let archiveTest=0;
+
+const archiveTests=[
+  {
+    title:'ТЕСТ 01 // CHRISTMAS SCAN',
+    subtitle:'Анализ новогодних объектов',
+    intro:'Сканирование обнаружило несколько типов новогодних предметов. Некоторые встречаются несколько раз. Найдите все повторяющиеся предметы. Сколько останется уникальных?',
+    items:[
+      '🎄','🎁','⭐','🧦',
+      '🎄','❄️','🎁','🍊',
+      '⭐','🎄','❄️','🧦',
+      '🎁','⭐','❄️','🧤'
+    ],
+    question:'Сколько уникальных предметов осталось?',
+    answer:2
+  },
+  {
+    title:'ТЕСТ 02 // ROBOTICS LAB',
+    subtitle:'Подсчёт компонентов',
+    intro:'В лаборатории обнаружены роботы, батареи и шестерёнки. Посчитайте каждый вид объектов и подставьте числа в формулу.',
+    items:[
+      '🤖','🔋','⚙️','🧊',
+      '🔋','🤖','❄️','🤖',
+      '🧰','🔋','🤖','🎄',
+      '⭐','🧊','🧰','🧊'
+    ],
+    question:'Подставьте количество объектов в выражение:',
+    answer:0
+  },
+  {
+    title:'ТЕСТ 03 // SUBNAUTICA SCAN',
+    subtitle:'Идентификация морских организмов',
+    intro:'Подводный сканер обнаружил множество морских существ. Найдите всех рыб-клоунов 🐠 и посчитайте их количество.',
+    items:[
+      '🐟','🐳','🐠','🦀',
+      '🦑','🐟','🐙','🪸',
+      '🐠','🦈','🐳','🐡',
+      '🦀','🐙','🐟','🦑'
+    ],
+    question:'Сколько рыб-клоунов обнаружено?',
+    answer:2
+  },
+  {
+    title:'ТЕСТ 04 // MECHANICAL BAY',
+    subtitle:'Сканирование деталей ангара',
+    intro:'В техническом ангаре обнаружены различные механические детали. Найдите все болты 🔩 и посчитайте их.',
+    items:[
+      '🔩','⚙️','🔧','🔩',
+      '🪛','🔩','⚙️','🔩',
+      '🔧','🔩','🪛','⚙️',
+      '🔩','⚙️','🔩','🪛'
+    ],
+    question:'Сколько болтов обнаружено?',
+    answer:7
+  }
+];
+
+function archiveGrid(items){
+  return `
+    <div style="
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:8px;
+      max-width:440px;
+      margin:20px auto;
+    ">
+      ${items.map(item=>`
+        <div style="
+          aspect-ratio:1;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          font-size:clamp(25px,6vw,42px);
+          background:rgba(70,160,190,.10);
+          border:1px solid rgba(100,210,230,.35);
+          border-radius:10px;
+        ">${item}</div>
+      `).join('')}
+    </div>
+  `;
+}
+
+
+function renderArchiveTest(){
+
+  const t=archiveTests[archiveTest];
+
+  let content=`
+  <p>${t.intro}</p>
+  ${archiveTest===1?'':archiveGrid(t.items)}
+  ${archiveTest===1?'':`<p style="text-align:center;font-weight:bold">${t.question}</p>`}
+`;
+        if(archiveTest===1){
+
+    content+=`
+      <div style="
+        display:grid;
+        grid-template-columns:
+          minmax(0,1fr) 24px
+          minmax(0,1fr) 24px
+          minmax(0,1fr) 24px
+          minmax(0,1fr);
+        gap:10px 3px;
+        align-items:center;
+        max-width:440px;
+        margin:24px auto;
+        text-align:center;
+      ">
+        <div style="font-size:34px">🤖</div>
+        <div style="font-size:23px;font-weight:bold">−</div>
+        <div style="font-size:34px">🔋</div>
+        <div style="font-size:23px;font-weight:bold">−</div>
+        <div style="font-size:34px">⚙️</div>
+        <div style="font-size:23px;font-weight:bold">=</div>
+        <div style="font-size:34px">📊</div>
+
+        <input id="novaArchiveA" class="codebox" maxlength="2" inputmode="numeric" placeholder="?" style="width:100%;min-width:0">
+        <div></div>
+        <input id="novaArchiveB" class="codebox" maxlength="2" inputmode="numeric" placeholder="?" style="width:100%;min-width:0">
+        <div></div>
+        <input id="novaArchiveC" class="codebox" maxlength="2" inputmode="numeric" placeholder="?" style="width:100%;min-width:0">
+        <div></div>
+        <input id="novaArchiveD" class="codebox" maxlength="2" inputmode="numeric" placeholder="?" style="width:100%;min-width:0">
+      </div>
+    `;
+
+  }else{
+
+    content+=`
+      <input
+        id="novaArchiveAnswer"
+        class="codebox"
+        maxlength="2"
+        inputmode="numeric"
+        placeholder="?"
+      >
+    `;
+  }
+
+  content+=`
+    <div id="archiveResult" class="small" style="margin-top:12px">
+      ${typeof novaArchiveMessage!=='undefined'?novaArchiveMessage:''}
+    </div>
+  `;
+
+  shell(
+    t.title,
+    t.subtitle,
+    content,
+    buttons(`<button class="primary" onclick="checkArchive()">ПРОВЕРИТЬ РЕЗУЛЬТАТ</button>`)
+  );
+}
+
+
+// ==========================================
+// КЛАРА — ПОКАЗ СИГНАЛА
+// ==========================================
+
+// ==========================================
+// КЛАРА — ПОКАЗ СИГНАЛА
+// ==========================================
+
+function showRobot(){
+
+  if(novaClaraShowing)return;
+
+  novaClaraShowing=true;
+  novaClaraReady=false;
+  novaClaraInput=[];
+
+  const token=++novaClaraPlaybackToken;
+
+  const label=document.getElementById('claraSignalLabel');
+  const square=document.getElementById('claraSignalSquare');
+  const name=document.getElementById('claraSignalName');
+  const showButton=document.getElementById('claraShowButton');
+
+  if(showButton)showButton.disabled=true;
+
+  document.querySelectorAll('.clara-color-button')
+    .forEach(btn=>btn.disabled=true);
+
+  label.textContent='КЛАРА: Внимание! Запоминайте цвета!';
+  square.style.visibility='hidden';
+  name.textContent='';
+
+  const signalDuration=500;
+  const pauseDuration=1000;
+  const interval=signalDuration+pauseDuration;
+
+  novaClaraSequence.forEach((color,i)=>{
+
+    const startTime=i*interval;
+
+    setTimeout(()=>{
+
+      if(token!==novaClaraPlaybackToken)return;
+
+      square.className=`swatch ${color}`;
+      square.style.visibility='visible';
+
+      label.textContent=
+        `КЛАРА: СИГНАЛ ${i+1} ИЗ ${novaClaraSequence.length}`;
+
+      name.textContent=names[color].toUpperCase();
+
+      beep([390,520,650,780][novaClaraColors.indexOf(color)],.25);
+      claraSpeak(names[color]);
+
+    },startTime);
+
+    setTimeout(()=>{
+
+      if(token!==novaClaraPlaybackToken)return;
+
+      square.style.visibility='hidden';
+      name.textContent='';
+
+    },startTime+signalDuration);
+
+  });
+
+  setTimeout(()=>{
+
+    if(token!==novaClaraPlaybackToken)return;
+
+    novaClaraShowing=false;
+    novaClaraReady=true;
+
+    label.textContent='КЛАРА: Теперь ваша очередь!';
+    square.style.visibility='hidden';
+    name.textContent='Повторите последовательность';
+
+    if(showButton)showButton.disabled=false;
+
+    document.querySelectorAll('.clara-color-button')
+      .forEach(btn=>btn.disabled=false);
+
+    const result=document.getElementById('robotResult');
+
+    if(result){
+      result.textContent='Повторите цвета в правильном порядке.';
+    }
+
+  },novaClaraSequence.length*interval);
+}
+
+// ==========================================
+// КЛАРА — ПРОВЕРКА ОТВЕТА
+// ==========================================
+
+function novaClaraPick(color){
+
+  if(!novaClaraReady||novaClaraShowing)return;
+
+  novaClaraInput.push(color);
+
+  beep(440,.1);
+
+  const currentIndex=novaClaraInput.length-1;
+
+  if(novaClaraInput[currentIndex]!==novaClaraSequence[currentIndex]){
+
+    novaClaraAttempts--;
+    novaClaraReady=false;
+    novaClaraInput=[];
+
+    if(novaClaraAttempts>0){
+
+      novaClaraMessage=
+        'КЛАРА: Ой! Ошибка. Попробуйте ещё раз. Осталась одна попытка.';
+
+    }else{
+
+      novaClaraAttempts=2;
+
+      novaClaraMessage=
+        'КЛАРА: Память снова запуталась! Повторим этот раунд с новой комбинацией.';
+
+      novaClaraGenerateSequence();
+
+    }
+
+    beep(130,.3,'sawtooth');
+
+    render();
+    return;
+  }
+
+  if(novaClaraInput.length===novaClaraSequence.length){
+
+    novaClaraReady=false;
+    novaClaraInput=[];
+
+    if(novaClaraRound===4){
+
+      novaClaraMessage=
+  'КЛАРА: Память полностью восстановлена!';
+
+render();
+
+claraSpeak(
+  'Бип-буп! Вспомнила! Я — КЛАРА! Робот-охранник! '+
+  'Ой... А почему я решила, что сегодня День космонавтики?'
+);
+
+setTimeout(()=>{
+  speak(
+    'Испытание успешно завершено! '+
+    'Память робота КЛАРА восстановлена. '+
+    'Отличная работа, операторы!'
+  );
+},5000);
+
+setTimeout(()=>{
+  novaClaraInitialized=false;
+  advance(5);
+},8500);
+
+return;
+    }
+
+    novaClaraRound++;
+    novaClaraAttempts=2;
+    novaClaraGenerateSequence();
+
+    novaClaraMessage=
+      'КЛАРА: Отлично! Этот фрагмент памяти восстановлен. Готовы к следующему?';
+
+    say('Отлично! Следующий уровень памяти.');
+
+    render();
+    return;
+  }
+
+  const result=document.getElementById('robotResult');
+
+  if(result){
+    result.textContent=
+      `Верно! ${novaClaraInput.length} из ${novaClaraSequence.length}`;
+  }
+}
+
+function checkFinal(){
+
+  let v=(document.getElementById('finalCode').value||'')
+    .trim()
+    .toUpperCase()
+    .replaceAll('Ё','Е');
+
+  if(v==='СНЕГ'){
+
+    document.getElementById('finalResult').innerHTML=
+      '<span class="success">Пароль принят. Ангар разблокирован!</span>';
+
+    say(
+      'Ответ принят. '+
+      'Финальная авторизация пройдена. '+
+      'Пароль подтверждён. '+
+      'Защитные механизмы отключены. '+
+      'Дверь технического ангара разблокирована! '+
+      'Операторы, координаты секретного ангара получены. '+
+      'Следуйте к техническому ангару!'
+    );
+
+    setTimeout(()=>advance(6),7500);
+
+  }else{
+
+    document.getElementById('finalResult').innerHTML=
+      '<span style="color:var(--red)">Пароль не подходит. Подсказка: белое, холодное, падает с неба.</span>';
+
+    beep(120,.25,'sawtooth');
+
+    say(
+      'Доступ не подтверждён. '+
+      'Подумайте ещё раз. '+
+      'Возможно, вам стоит вспомнить, что бывает зимой.'
+    );
+  }
+}
+
+render();
+
+// ==========================================
+// СТАНЦИЯ 03 — BLACK MESA ARCHIVE
+// ==========================================
+
+let novaArchiveTest = 0;
+let novaArchiveSelected = null;
+let novaArchiveRemoved = [];
+let novaArchiveStarted = false;
+let novaArchiveCode = '';
+let novaArchivePreviousCode = '';
+let novaArchiveSlot = null;
+let novaArchivePlaced = [];
+let novaArchiveFinished = false;
+let novaArchiveMessage = '';
+
+
+// ---------- ОБЩИЕ ФУНКЦИИ ----------
+
+function novaShuffle(items){
+  const result=[...items];
+
+  for(let i=result.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [result[i],result[j]]=[result[j],result[i]];
+  }
+
+  return result;
+}
+
+function novaRandom(min,max){
+  return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+function novaPickRandom(items,count){
+  return novaShuffle(items).slice(0,count);
+}
+
+
+// ==========================================
+// ТЕСТ 01 — CHRISTMAS SCAN
+// ==========================================
+
+let novaChristmasItems=[];
+
+const novaChristmasLibrary=[
+  '🎄','🎁','⭐','🧦','❄️','🧤',
+  '🔔','🍬','🍊','🕯️','🛷','🧸',
+  '🎀','🪅','🪆','🦌','⛄','🎅',
+  '🧝','🛎️','🧩','🎨','🪄','🧵',
+  '🧣','🧦','🍭','🥁','🎺','🪇'
+];
+
+function novaGenerateChristmas(){
+
+  const singletonCount=novaRandom(1,6);
+
+  const minPairs=Math.ceil((12-singletonCount)/2);
+  const maxPairs=Math.floor((20-singletonCount)/2);
+
+  const pairCount=novaRandom(minPairs,maxPairs);
+
+  const totalCount=singletonCount+pairCount*2;
+
+  const icons=novaPickRandom(
+    [...new Set(novaChristmasLibrary)],
+    singletonCount+pairCount
+  );
+
+  const singleIcons=icons.slice(0,singletonCount);
+  const pairIcons=icons.slice(singletonCount);
+
+  const items=[];
+
+  // Одиночные предметы
+  singleIcons.forEach((icon,i)=>{
+    items.push({
+      id:'single-'+i,
+      icon,
+      isSingle:true,
+      pairId:null
+    });
+  });
+
+  // Предметы, которые встречаются ровно два раза
+  pairIcons.forEach((icon,i)=>{
+    const pairId='pair-'+i;
+
+    items.push({
+      id:pairId+'-a',
+      icon,
+      isSingle:false,
+      pairId
+    });
+
+    items.push({
+      id:pairId+'-b',
+      icon,
+      isSingle:false,
+      pairId
+    });
+  });
+
+  novaChristmasItems=novaShuffle(items);
+  novaArchiveRemoved=[];
+
+  return totalCount;
+}
+
+function novaChristmasAllPairsRemoved(){
+  return novaChristmasItems.every((item,i)=>{
+    return item.isSingle || novaArchiveRemoved[i];
+  });
+}
+
+function novaChristmasSingletonCount(){
+  return novaChristmasItems.filter(item=>item.isSingle).length;
+}
+
+function novaPickChristmas(i){
+
+  if(novaArchiveRemoved[i])return;
+
+  // Одиночные предметы нельзя удалить.
+  if(novaChristmasItems[i].isSingle)return;
+
+  if(novaArchiveSelected===null){
+    novaArchiveSelected=i;
+    novaArchiveMessage='';
+    renderArchiveTest();
+    return;
+  }
+
+  const first=novaArchiveSelected;
+  novaArchiveSelected=null;
+
+  if(first===i){
+    renderArchiveTest();
+    return;
+  }
+
+  const firstItem=novaChristmasItems[first];
+  const secondItem=novaChristmasItems[i];
+
+  if(firstItem.pairId===secondItem.pairId){
+    novaArchiveRemoved[first]=true;
+    novaArchiveRemoved[i]=true;
+
+    novaArchiveMessage='Совпадение обнаружено. Пара удалена.';
+    beep(620,.12);
+  }else{
+    novaArchiveMessage='Предметы не совпадают. Попробуйте другую пару.';
+    beep(130,.25,'sawtooth');
+  }
+
+  renderArchiveTest();
+}
+
+
+// ==========================================
+// ТЕСТ 02 — ROBOTICS LAB
+// ==========================================
+
+let novaRobotData=null;
+
+function novaGenerateRobots(){
+
+  const counts={
+    robot:novaRandom(1,5),
+    battery:novaRandom(1,5),
+    gear:novaRandom(1,5)
+  };
+
+  const operations=[
+    {a:'+',b:'+',result:counts.robot+counts.battery+counts.gear},
+    {a:'+',b:'-',result:counts.robot+counts.battery-counts.gear},
+    {a:'-',b:'+',result:counts.robot-counts.battery+counts.gear},
+    {a:'-',b:'-',result:counts.robot-counts.battery-counts.gear}
+  ].filter(x=>x.result>=0);
+
+  const operation=operations[novaRandom(0,operations.length-1)];
+
+  const distractors=[
+    '🧊','❄️','🧰','🎄','⭐',
+    '🔧','🪫','🛠️','🧲','💡'
+  ];
+
+  const items=[
+    ...Array(counts.robot).fill('🤖'),
+    ...Array(counts.battery).fill('🔋'),
+    ...Array(counts.gear).fill('⚙️'),
+    ...novaPickRandom(distractors,novaRandom(4,7))
+  ];
+
+  novaRobotData={
+    counts,
+    operation,
+    items:novaShuffle(items)
+  };
+}
+
+
+// ==========================================
+// ТЕСТ 03 — SUBNAUTICA SCAN
+// ==========================================
+
+let novaSeaData=null;
+
+const novaSeaCreatures=[
+  {icon:'🐠',name:'рыбок-клоунов'},
+  {icon:'🐳',name:'кит'},
+  {icon:'🦀',name:'крабов'},
+  {icon:'🦑',name:'кальмаров'},
+  {icon:'🐙',name:'осьминогов'},
+  {icon:'🐡',name:'рыб-фугу'},
+  {icon:'🦈',name:'акул'},
+  {icon:'🐟',name:'обычных рыб'},
+  {icon:'🦞',name:'омаров'},
+  {icon:'🐢',name:'морских черепах'},
+  {icon:'🦐',name:'креветок'},
+  {icon:'🐬',name:'дельфинов'}
+];
+
+function novaGenerateSea(){
+
+  const target=novaSeaCreatures[
+    novaRandom(0,novaSeaCreatures.length-1)
+  ];
+
+  const total=novaRandom(16,20);
+  const targetCount=novaRandom(2,5);
+
+  const otherCreatures=novaSeaCreatures
+    .filter(x=>x.icon!==target.icon)
+    .map(x=>x.icon);
+
+  const items=[
+    ...Array(targetCount).fill(target.icon),
+    ...novaPickRandom(otherCreatures,total-targetCount)
+  ];
+
+  novaSeaData={
+    target,
+    targetCount,
+    items:novaShuffle(items)
+  };
+}
+
+
+// ==========================================
+// ТЕСТ 04 — MECHANICAL BAY
+// ==========================================
+
+let novaArchiveSlots=[];
+let novaArchiveParts=[];
+
+const novaConnectionLibrary=[
+  '● — ▲',
+  '▲ — ■',
+  '■ — ◆',
+  '◆ — ★',
+  '★ — ●',
+  '● — ◆',
+  '▲ — ★',
+  '■ — ●',
+  '◆ — ▲',
+  '★ — ■'
+];
+
+function novaGenerateMechanism(){
+
+  const connections=novaPickRandom(
+    novaConnectionLibrary,
+    6
+  );
+
+  const correctConnections=novaShuffle(
+    connections.slice(0,4)
+  );
+
+  const trapConnections=connections.slice(4,6);
+
+  novaArchiveSlots=correctConnections.map((text,i)=>({
+    id:'slot-'+i,
+    text:text
+  }));
+
+  novaArchiveParts=[
+    ...novaArchiveSlots.map((slot,i)=>({
+      id:'part-'+i,
+      text:slot.text,
+      targetSlotId:slot.id
+    })),
+
+    ...trapConnections.map((text,i)=>({
+      id:'trap-'+i,
+      text:text,
+      targetSlotId:null
+    }))
+  ];
+
+  novaArchiveParts=novaShuffle(novaArchiveParts);
+
+  novaArchiveSlot=null;
+  novaArchivePlaced=[];
+}
+
+// ==========================================
+// ЗАПУСК СТАНЦИИ
+// ==========================================
+
+function novaStartArchive(){
+
+  novaArchiveStarted=true;
+  novaArchiveTest=0;
+  novaArchiveSelected=null;
+  novaArchiveRemoved=[];
+  novaArchiveSlot=null;
+  novaArchivePlaced=[];
+  novaArchiveFinished=false;
+  novaArchiveMessage='';
+
+  novaGenerateChristmas();
+  novaGenerateRobots();
+  novaGenerateSea();
+  novaGenerateMechanism();
+
+  let newCode;
+
+  do{
+    newCode=String(novaRandom(1000,9999));
+  }while(newCode===novaArchivePreviousCode);
+
+  novaArchiveCode=newCode;
+  novaArchivePreviousCode=newCode;
+}
+
+
+// ==========================================
+// ОТРИСОВКА СЕТОК
+// ==========================================
+function novaArchiveGrid(items,clickable=false){
+
+  return `
+    <div class="archive-grid-responsive" style="
+      display:grid;
+      grid-template-columns:repeat(6,minmax(0,1fr));
+      gap:12px;
+      width:100%;
+      margin:24px 0;
+    ">
+      ${items.map((item,i)=>{
+
+        const icon=typeof item==='string'
+          ?item
+          :item.icon;
+
+        const removed=clickable&&novaArchiveRemoved[i];
+        const selected=clickable&&novaArchiveSelected===i;
+        const single=clickable&&item.isSingle;
+
+        return `
+          <div
+            ${clickable&&!removed&&!single?`onclick="novaPickChristmas(${i})"`:''}
+            style="
+              min-height:100px;
+              display:flex;
+              align-items:center;
+              justify-content:center;
+              font-size:clamp(48px,6vw,64px);
+              background:${
+                removed
+                  ?'transparent'
+                  :selected
+                    ?'rgba(80,190,220,.28)'
+                    :'rgba(70,160,190,.10)'
+              };
+              border:1px solid ${
+                removed
+                  ?'transparent'
+                  :selected
+                    ?'#72d9f5'
+                    :single
+                      ?'rgba(242,189,105,.65)'
+                      :'rgba(100,210,230,.35)'
+              };
+              border-radius:12px;
+              cursor:${clickable&&!single&&!removed?'pointer':'default'};
+              opacity:${removed?'.08':'1'};
+              filter:${removed?'grayscale(1)':'none'};
+              transition:all .2s;
+            "
+          >${removed?'':icon}</div>
+        `;
+      }).join('')}
+    </div>
+
+    <style>
+      @media(max-width:600px){
+        .archive-grid-responsive{
+          grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+        }
+      }
+    </style>
+  `;
+}
+// ==========================================
+// ПЕРЕХОД МЕЖДУ ТЕСТАМИ
+// ==========================================
+
+function novaArchiveNext(){
+
+  novaArchiveTest++;
+  novaArchiveSelected=null;
+  novaArchiveMessage='';
+
+  renderArchiveTest();
+
+  const instructions=[
+
+    // TEST 02 — ROBOTICS LAB
+    'Тест два. Лаборатория робототехники. '+
+    'Операторы, перед вами роботы, батареи и шестерёнки. '+
+    'Будьте внимательны: здесь важен не только подсчёт, но и правильный результат.',
+
+    // TEST 03 — SUBNAUTICA SCAN
+    'Тест три. Подводное сканирование. '+
+    'Сканер обнаружил множество морских организмов. '+
+    'В верхней части экрана указан вид, которых нужно подсчитать. ',
+
+    // TEST 04 — MECHANICAL BAY
+    'Тест четыре. Механический ангар. '+
+    'Перед вами четыре соединения механизма и шесть доступных деталей. '+
+    'Выберите соединение, затем подходящую к нему деталь. '
+  ];
+
+  const instruction=instructions[novaArchiveTest-1];
+
+  if(instruction){
+    say(instruction);
+  }
+}
+function novaArchiveSuccess(){
+
+  if(novaArchiveTest<3){
+
+    say('Проверка пройдена. Следующий тест разблокирован.');
+    novaArchiveNext();
+
+  }else{
+
+    novaArchiveFinished=true;
+    renderArchiveTest();
+
+    say(
+      'Все четыре испытания пройдены. '+
+      '. Архив разблокирован.'
+    );
+
+    setTimeout(()=>{
+      novaArchiveStarted=false;
+      advance(4);
+    },4500);
+  }
+}
+
+// ==========================================
+// ОСНОВНАЯ ОТРИСОВКА
+// ==========================================
+
+function renderArchiveTest(){
+
+  // ========================================
+  // ТЕСТ 01 — CHRISTMAS SCAN
+  // ========================================
+
+  if(novaArchiveTest===0){
+
+    const allRemoved=novaChristmasAllPairsRemoved();
+
+    const content=`
+      <p>
+        Сканирование обнаружило новогодние предметы.
+        Некоторые встречаются дважды.
+        Найдите одинаковые пары и удалите их.
+      </p>
+
+      ${novaArchiveGrid(novaChristmasItems,true)}
+
+      <p class="small" style="text-align:center">
+        Нажмите на один предмет, затем найдите такой же.
+        Предметы с золотой рамкой встречаются только один раз.
+      </p>
+
+      <p style="text-align:center;font-weight:bold">
+        ${allRemoved
+          ?'ВСЕ ПАРЫ УДАЛЕНЫ. ПОСЧИТАЙТЕ ОСТАВШИЕСЯ ПРЕДМЕТЫ.'
+          :'Найдите все одинаковые пары.'}
+      </p>
+
+      ${allRemoved?`
+        <div style="text-align:center;margin:15px 0">
+          <div class="success">ПОВТОРЯЮЩИЕСЯ ОБЪЕКТЫ УДАЛЕНЫ</div>
+          <p>Сколько уникальных предметов осталось?</p>
+          <input
+            id="novaArchiveAnswer"
+            class="codebox"
+            maxlength="2"
+            inputmode="numeric"
+            placeholder="?"
+          >
+        </div>
+      `:''}
+
+      <p class="small" style="text-align:center">
+        ${novaArchiveMessage}
+      </p>
+
+      <div id="archiveResult" class="small"></div>
+    `;
+
+    shell(
+      'TEST 01 // CHRISTMAS SCAN',
+      'АНАЛИЗ НОВОГОДНИХ ОБЪЕКТОВ',
+      content,
+      buttons(`
+        ${allRemoved
+           ?'<button class="primary" onclick="checkArchive()">ПРОВЕРИТЬ РЕЗУЛЬТАТ</button>'
+           :'<button class="ghost" onclick="novaArchiveSelected=null;novaArchiveMessage=\'Выбор сброшен.\';renderArchiveTest()">СБРОСИТЬ ВЫБОР</button>'
+}
+      `)
+    );
+
+    return;
+  }
+
+
+  // ========================================
+  // ТЕСТ 02 — ROBOTICS LAB
+  // ========================================
+
+  // ========================================
+// ТЕСТ 02 — ROBOTICS LAB
+// ========================================
+
+if(novaArchiveTest===1){
+
+  const data=novaRobotData;
+  const op=data.operation;
+
+  const content=`
+    <p>
+      В лаборатории обнаружены роботы, батареи и шестерёнки.
+      Проведите подсчёт компонентов и восстановите вычисление.
+    </p>
+
+    ${novaArchiveGrid(data.items)}
+
+    <div style="
+      display:grid;
+      grid-template-columns:
+        minmax(0,1fr) 24px
+        minmax(0,1fr) 24px
+        minmax(0,1fr) 24px
+        minmax(0,1fr);
+      gap:10px 3px;
+      align-items:center;
+      max-width:440px;
+      margin:24px auto;
+      text-align:center;
+    ">
+
+      <div style="font-size:34px">🤖</div>
+      <div style="font-size:23px;font-weight:bold">${op.a}</div>
+      <div style="font-size:34px">🔋</div>
+      <div style="font-size:23px;font-weight:bold">${op.b}</div>
+      <div style="font-size:34px">⚙️</div>
+      <div style="font-size:23px;font-weight:bold">=</div>
+      <div style="font-size:34px">📊</div>
+
+      <input id="novaArchiveA" class="codebox"
+        maxlength="2" inputmode="numeric"
+        placeholder="?" style="width:100%;min-width:0">
+
+      <div></div>
+
+      <input id="novaArchiveB" class="codebox"
+        maxlength="2" inputmode="numeric"
+        placeholder="?" style="width:100%;min-width:0">
+
+      <div></div>
+
+      <input id="novaArchiveC" class="codebox"
+        maxlength="2" inputmode="numeric"
+        placeholder="?" style="width:100%;min-width:0">
+
+      <div></div>
+
+      <input id="novaArchiveD" class="codebox"
+        maxlength="2" inputmode="numeric"
+        placeholder="?" style="width:100%;min-width:0">
+
+    </div>
+
+    <p class="small" style="text-align:center">
+      Посчитайте компоненты и выполните вычисление.
+    </p>
+
+    <div id="archiveResult" class="small"></div>
+  `;
+
+  shell(
+    'TEST 02 // ROBOTICS LAB',
+    'ПОДСЧЁТ КОМПОНЕНТОВ',
+    content,
+    buttons(`
+      <button class="primary" onclick="checkArchive()">
+        ПРОВЕРИТЬ РЕЗУЛЬТАТ
+      </button>
+    `)
+  );
+
+  return;
+}
+
+  // ========================================
+  // ТЕСТ 03 — SUBNAUTICA SCAN
+  // ========================================
+
+  if(novaArchiveTest===2){
+
+    const data=novaSeaData;
+
+    const content=`
+      <p>
+        Подводный сканер обнаружил множество морских организмов.
+        Найдите все экземпляры указанного вида.
+      </p>
+
+      <div style="
+        text-align:center;
+        margin:18px 0;
+        padding:15px;
+        border:1px solid var(--cyan);
+        border-radius:9px;
+        background:#17313a;
+      ">
+        <div style="font-size:48px">${data.target.icon}</div>
+        <b>Найдите ${data.target.name}</b>
+      </div>
+
+      ${novaArchiveGrid(data.items)}
+
+      <p style="text-align:center;font-weight:bold">
+        Сколько ${data.target.name} обнаружено?
+      </p>
+
+      <div style="text-align:center;margin:15px 0">
+        <input
+          id="novaArchiveAnswer"
+          class="codebox"
+          maxlength="2"
+          inputmode="numeric"
+          placeholder="?"
+        >
+      </div>
+
+      <div id="archiveResult" class="small"></div>
+    `;
+
+    shell(
+      'TEST 03 // SUBNAUTICA SCAN',
+      'ИДЕНТИФИКАЦИЯ МОРСКИХ ОРГАНИЗМОВ',
+      content,
+      buttons(`
+  <button class="primary" onclick="checkArchive()">
+    ПРОВЕРИТЬ РЕЗУЛЬТАТ
+  </button>
+`)
+    );
+
+    return;
+  }
+
+
+  // ========================================
+  // ТЕСТ 04 — MECHANICAL BAY
+  // ========================================
+
+  if(novaArchiveTest===3){
+
+    const slotsHTML=novaArchiveSlots.map((slot,i)=>{
+
+      const partIndex=novaArchivePlaced[i];
+      const isPlaced=partIndex!==undefined;
+      const isSelected=novaArchiveSlot===i;
+
+      const part=isPlaced
+        ?novaArchiveParts[partIndex]
+        :null;
+
+      return `
+        <div
+          onclick="novaArchiveSelectSlot(${i})"
+          style="
+            min-height:65px;
+            padding:10px;
+            border:2px solid ${isPlaced?'#55cc88':isSelected?'#e7bd55':'#66718c'};
+            border-radius:10px;
+            background:${isPlaced?'rgba(85,204,136,.12)':isSelected?'rgba(231,189,85,.12)':'rgba(255,255,255,.04)'};
+            cursor:pointer;
+            text-align:center;
+            flex:1;
+            min-width:110px;
+          "
+        >
+          <div class="small">СОЕДИНЕНИЕ ${i+1}</div>
+
+          <div style="font-size:25px;margin-top:5px">
+            ${isPlaced?part.text:slot.text}
+          </div>
+
+          <div class="small">
+            ${isPlaced?'УСТАНОВЛЕНО':isSelected?'ВЫБРАНО':'Нажми сюда'}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const partsHTML=novaArchiveParts.map((part,i)=>{
+
+      const isUsed=novaArchivePlaced.includes(i);
+
+      return `
+        <button
+          ${isUsed?'disabled':''}
+          onclick="novaArchivePlacePart(${i})"
+          style="
+            min-width:90px;
+            min-height:65px;
+            padding:10px;
+            border:1px solid ${isUsed?'#555':'#b8a36a'};
+            border-radius:10px;
+            background:${isUsed?'rgba(100,100,100,.12)':'rgba(255,255,255,.08)'};
+            color:${isUsed?'#777':'#fff'};
+            font-size:23px;
+            cursor:${isUsed?'default':'pointer'};
+            opacity:${isUsed?'.35':'1'};
+          "
+        >
+          ${part.text}
+        </button>
+      `;
+    }).join('');
+
+    const allPlaced=novaArchiveSlots.every(
+      (slot,i)=>novaArchivePlaced[i]!==undefined
+    );
+
+    const content=`
+      <p>
+        Подберите детали к соединениям механизма.
+        Выберите соединение на схеме, затем подходящую деталь.
+        Среди деталей есть две лишние.
+      </p>
+
+
+      <div style="
+        display:flex;
+        gap:10px;
+        justify-content:center;
+        flex-wrap:wrap;
+        margin:18px 0;
+      ">
+        ${slotsHTML}
+      </div>
+
+      <p style="text-align:center;font-weight:bold;margin-top:22px">
+        ДОСТУПНЫЕ ДЕТАЛИ
+      </p>
+
+      <div style="
+        display:flex;
+        gap:9px;
+        justify-content:center;
+        flex-wrap:wrap;
+        margin:15px 0;
+      ">
+        ${partsHTML}
+      </div>
+
+      <p class="small" style="text-align:center">
+        ${novaArchiveMessage||'Сначала выберите соединение, затем подходящую деталь.'}
+      </p>
+
+      ${allPlaced?`
+        <p class="success" style="text-align:center">
+          ВСЕ ЧЕТЫРЕ СОЕДИНЕНИЯ СОБРАНЫ
+        </p>
+      `:''}
+
+      <div id="archiveResult" class="small"></div>
+    `;
+
+    shell(
+      'TEST 04 // MECHANICAL BAY',
+      'СБОРКА МЕХАНИЗМА',
+      content,
+      buttons(`
+  <button class="primary" onclick="checkArchive()">
+    ПРОВЕРИТЬ РЕЗУЛЬТАТ
+  </button>
+`)
+    );
+
+    return;
+  }
+}
+
+
+// ==========================================
+// ВЫБОР ДЕТАЛЕЙ
+// ==========================================
+
+function novaArchiveSelectSlot(i){
+
+  if(novaArchivePlaced[i]!==undefined)return;
+
+  novaArchiveSlot=i;
+  novaArchiveMessage='';
+
+  renderArchiveTest();
+}
+
+function novaArchivePlacePart(i){
+
+  if(novaArchivePlaced.includes(i))return;
+
+  if(novaArchiveSlot===null){
+
+    novaArchiveMessage='Сначала выберите соединение на схеме.';
+    renderArchiveTest();
+    return;
+  }
+
+  const part=novaArchiveParts[i];
+  const slot=novaArchiveSlots[novaArchiveSlot];
+
+  if(part.targetSlotId===slot.id){
+
+    novaArchivePlaced[novaArchiveSlot]=i;
+    novaArchiveSlot=null;
+    novaArchiveMessage='Деталь установлена!';
+    beep(620,.12);
+
+  }else{
+
+    novaArchiveMessage='Эта деталь не подходит. Попробуйте другую.';
+    beep(130,.25,'sawtooth');
+  }
+
+  renderArchiveTest();
+}
+
+
+// ==========================================
+// ПРОВЕРКА ОТВЕТОВ
+// ==========================================
+
+function checkArchive(){
+
+  // ========================================
+  // ТЕСТ 01 — CHRISTMAS SCAN
+  // ========================================
+
+  if(novaArchiveTest===0){
+
+    if(!novaChristmasAllPairsRemoved()){
+
+      novaArchiveMessage='Сначала найдите и удалите все пары.';
+      renderArchiveTest();
+      return;
+    }
+
+    const input=document.getElementById('novaArchiveAnswer');
+
+    if(!input||input.value.trim()===''){
+      toast('Введите количество оставшихся предметов.');
+      return;
+    }
+
+    const value=Number(input.value);
+    const correctAnswer=novaChristmasSingletonCount();
+
+    if(value===correctAnswer){
+
+      novaArchiveSuccess();
+
+    }else{
+
+      novaArchiveMessage='Неверно. Пересчитайте оставшиеся предметы.';
+      renderArchiveTest();
+      beep(130,.25,'sawtooth');
+    }
+
+    return;
+  }
+
+
+  // ========================================
+  // ТЕСТ 02 — ROBOTICS LAB
+  // ========================================
+
+  if(novaArchiveTest===1){
+
+    const a=document.getElementById('novaArchiveA').value.trim();
+    const b=document.getElementById('novaArchiveB').value.trim();
+    const c=document.getElementById('novaArchiveC').value.trim();
+    const d=document.getElementById('novaArchiveD').value.trim();
+
+    if([a,b,c,d].some(v=>v==='')){
+
+      toast('Заполните все четыре поля.');
+      return;
+    }
+
+    const data=novaRobotData;
+
+    const correct=
+      Number(a)===data.counts.robot &&
+      Number(b)===data.counts.battery &&
+      Number(c)===data.counts.gear &&
+      Number(d)===data.operation.result;
+
+    if(correct){
+
+      novaArchiveSuccess();
+
+    }else{
+
+      document.getElementById('archiveResult').innerHTML=
+        '<span style="color:var(--red)">Проверьте подсчёты и вычисление.</span>';
+
+      beep(130,.25,'sawtooth');
+    }
+
+    return;
+  }
+
+
+  // ========================================
+  // ТЕСТ 03 — SUBNAUTICA SCAN
+  // ========================================
+
+  if(novaArchiveTest===2){
+
+    const input=document.getElementById('novaArchiveAnswer');
+
+    if(!input||input.value.trim()===''){
+
+      toast('Введите количество найденных существ.');
+      return;
+    }
+
+    if(Number(input.value)===novaSeaData.targetCount){
+
+      novaArchiveSuccess();
+
+    }else{
+
+      document.getElementById('archiveResult').innerHTML=
+        '<span style="color:var(--red)">Сканирование не совпало. Проверьте результат.</span>';
+
+      beep(130,.25,'sawtooth');
+    }
+
+    return;
+  }
+
+
+  // ========================================
+  // ТЕСТ 04 — MECHANICAL BAY
+  // ========================================
+
+  if(novaArchiveTest===3){
+
+    const allPlaced=novaArchiveSlots.every(
+      (slot,i)=>novaArchivePlaced[i]!==undefined
+    );
+
+    if(allPlaced){
+
+      novaArchiveSuccess();
+
+    }else{
+
+      novaArchiveMessage='Не все соединения собраны.';
+      renderArchiveTest();
+      beep(130,.2,'sawtooth');
+    }
+
+    return;
+  }
+}
+
+</script>
+</body></html>
